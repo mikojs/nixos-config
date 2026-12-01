@@ -45,10 +45,14 @@ in
   programs.fish.interactiveShellInit = ''
     set -l antigravity_settings ~/.gemini/antigravity-cli/settings.json
 
+    if not test -s $antigravity_settings
+      echo '{}' > $antigravity_settings
+    end
+
     # A terminal can start a shell per pane at once, so each one writes its own temporary file;
     # a shared one could be truncated by another shell just before the mv and leave the
     # settings empty.
-    if test -f $antigravity_settings; and set -l antigravity_settings_tmp (${pkgs.coreutils}/bin/mktemp $antigravity_settings.XXXXXX)
+    if set -l antigravity_settings_tmp (${pkgs.coreutils}/bin/mktemp $antigravity_settings.XXXXXX)
       if jq --argjson settings '${toJSON settings}' '. * $settings' \
           $antigravity_settings > $antigravity_settings_tmp
         # jq prints nothing for an empty settings.json and still succeeds; writing that back
