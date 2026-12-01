@@ -16,9 +16,6 @@ let
       enabled = true;
     };
   };
-  # Like claude's, `settings` is a function `basic -> attrset`. Antigravity also writes this file
-  # itself, so the result is merged into it rather than replacing it: keys it sets win (an array
-  # is replaced whole), and keys it leaves out keep what the file holds.
   settings = if hasAttr "settings" antigravity then antigravity.settings basic else basic;
 in
 {
