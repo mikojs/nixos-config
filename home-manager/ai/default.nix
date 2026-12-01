@@ -72,7 +72,12 @@ ${a.geminiMD}" else ""}" > $HOME/.gemini/GEMINI.md
         ++ (map (a: ./${a.name}) ai)
       )
       {
-        inherit pkgs miko aiInitFiles;
+        inherit
+          ai
+          pkgs
+          miko
+          aiInitFiles
+          ;
       };
 in
 if !useAI then
