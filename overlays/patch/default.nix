@@ -26,5 +26,5 @@ in
   herdr-core = inputs.nixpkgs-unstable.legacyPackages.${prev.system}.herdr-core;
   herdr-desktop = inputs.nixpkgs-unstable.legacyPackages.${prev.system}.herdr-desktop;
   git = inputs.nixpkgs-unstable.legacyPackages.${prev.system}.git;
-  docker-sbx = unstableUnfree.docker-sbx;
+  docker-sbx = import ./docker-sbx.nix unstableUnfree;
 }
