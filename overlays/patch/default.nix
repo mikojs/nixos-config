@@ -2,9 +2,8 @@ inputs: final: prev:
 with prev;
 with prev.vimUtils;
 let
-  # rtk, claude-code and antigravity-cli are unfree; legacyPackages uses
-  # nixpkgs-unstable's own default config (allowUnfree = false), so they need
-  # their own import with allowUnfree set rather than reusing legacyPackages.
+  # legacyPackages uses nixpkgs-unstable's own default config
+  # (allowUnfree = false), so unfree packages need their own import.
   unstableUnfree = import inputs.nixpkgs-unstable {
     inherit (prev) system;
 
@@ -26,4 +25,6 @@ in
   antigravity-cli = unstableUnfree.antigravity-cli;
   herdr-core = inputs.nixpkgs-unstable.legacyPackages.${prev.system}.herdr-core;
   herdr-desktop = inputs.nixpkgs-unstable.legacyPackages.${prev.system}.herdr-desktop;
+  git = inputs.nixpkgs-unstable.legacyPackages.${prev.system}.git;
+  docker-sbx = unstableUnfree.docker-sbx;
 }
