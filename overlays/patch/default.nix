@@ -25,6 +25,4 @@ in
   antigravity-cli = unstableUnfree.antigravity-cli;
   herdr-core = inputs.nixpkgs-unstable.legacyPackages.${prev.system}.herdr-core;
   herdr-desktop = inputs.nixpkgs-unstable.legacyPackages.${prev.system}.herdr-desktop;
-  git = inputs.nixpkgs-unstable.legacyPackages.${prev.system}.git;
-  docker-sbx = import ./docker-sbx.nix unstableUnfree;
 }
