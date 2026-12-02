@@ -73,6 +73,9 @@ with inputs;
   # and fall back to left_ptr; without XCURSOR_THEME they look for a "default" theme
   environment.systemPackages = with pkgs; [
     adwaita-icon-theme
+    # why: WSLg serves PulseAudio at $XDG_RUNTIME_DIR/pulse/native but WSL ships no player, so
+    # apps that shell out to one (Herdr desktop's sounds) find nothing; paplay plays MP3
+    pulseaudio
   ];
   environment.sessionVariables.XCURSOR_THEME = "Adwaita";
 
