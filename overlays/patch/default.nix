@@ -2,9 +2,8 @@ inputs: final: prev:
 with prev;
 with prev.vimUtils;
 let
-  # rtk, claude-code, antigravity-cli and docker-sbx are unfree; legacyPackages uses
-  # nixpkgs-unstable's own default config (allowUnfree = false), so they need
-  # their own import with allowUnfree set rather than reusing legacyPackages.
+  # legacyPackages uses nixpkgs-unstable's own default config
+  # (allowUnfree = false), so unfree packages need their own import.
   unstableUnfree = import inputs.nixpkgs-unstable {
     inherit (prev) system;
 
