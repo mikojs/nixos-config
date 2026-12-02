@@ -4,7 +4,6 @@ inputs:
   systemModules ? [ ],
   isWSL ? false,
   isMac ? false,
-  n8n,
   timezones ? [ ],
   users,
   self ? inputs.self,
@@ -20,7 +19,6 @@ mkSystem {
     inherit
       system
       isMac
-      n8n
       timezones
       users
       ;
