@@ -5,7 +5,6 @@
   inputs,
   stateVersion,
   isMac,
-  n8n,
   timezones,
   users,
   ...
@@ -64,7 +63,6 @@ with builtins;
     extraSpecialArgs = {
       inherit
         miko
-        n8n
         timezones
         ;
     };
@@ -88,7 +86,6 @@ with builtins;
               ./jless.nix
               ./jq.nix
               ./mermaid.nix
-              ./n8n
               ./ntn.nix
               ./oxker.nix
               ./somo.nix

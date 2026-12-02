@@ -28,13 +28,6 @@
     let
       mkSystem = import ./mkSystem.nix inputs;
 
-      n8n = {
-        postgresUser = "postgresUser";
-        postgresPassword = "postgresPassword";
-        postgresDb = "postgresDb";
-        postgresNonRootUser = "postgresNonRootUser";
-        postgresNonRootPassword = "postgresNonRootPassword";
-      };
       users = [
         {
           name = "miko";
@@ -62,7 +55,7 @@
       inherit mkSystem;
 
       darwinConfigurations.mac = mkSystem {
-        inherit n8n users;
+        inherit users;
 
         system = "aarch64-darwin";
         isMac = true;
@@ -70,7 +63,7 @@
 
       nixosConfigurations = {
         wsl = mkSystem {
-          inherit n8n users;
+          inherit users;
 
           system = "x86_64-linux";
           isWSL = true;

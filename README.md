@@ -86,7 +86,6 @@ flakes can reuse it instead of duplicating the module wiring.
 ```nix
 mkSystem {
   system = "x86_64-linux"; # required, e.g. "x86_64-linux" or "aarch64-darwin"
-  n8n = { ... };           # required, n8n settings passed through to modules
   users = [ ... ];         # required, user list passed through to modules
 
   systemModules = [ ]; # optional, extra modules to include, default: [ ]
@@ -102,7 +101,7 @@ This repo's own `flake.nix` calls it without `self`, so it defaults to this repo
 
 ```nix
 nixosConfigurations.wsl = mkSystem {
-  inherit n8n users;
+  inherit users;
   system = "x86_64-linux";
   isWSL = true;
 };
@@ -126,7 +125,7 @@ be this repo's commit instead of the caller's:
 outputs = { self, mikojs-nixos-config, ... }@inputs:
 {
   nixosConfigurations.foo = mikojs-nixos-config.mkSystem {
-    inherit self n8n users;
+    inherit self users;
     system = "x86_64-linux";
   };
 };
