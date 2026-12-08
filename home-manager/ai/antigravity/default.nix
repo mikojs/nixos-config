@@ -1,7 +1,6 @@
 { ai, aiInitFiles }:
 {
   pkgs,
-  miko,
   ...
 }:
 with builtins;
@@ -18,23 +17,20 @@ let
   settings = if hasAttr "settings" antigravity then antigravity.settings basic else basic;
 in
 {
+  miko.docs = {
+    "ai/antigravity" = ''
+      # Antigravity
+
+      Antigravity is an AI agent that brings the power of Gemini directly into your terminal.
+
+      [Website](https://antigravity.google/)
+    '';
+  };
+
   home = {
-    file =
-      miko.getDocs [
-        {
-          filePath = "ai/antigravity";
-          docs = ''
-            # Antigravity
-
-            Antigravity is an AI agent that brings the power of Gemini directly into your terminal.
-
-            [Website](https://antigravity.google/)
-          '';
-        }
-      ]
-      // {
-        ".gemini/GEMINI.md".source = "${aiInitFiles}/.gemini/GEMINI.md";
-      };
+    file = {
+      ".gemini/GEMINI.md".source = "${aiInitFiles}/.gemini/GEMINI.md";
+    };
 
     packages = with pkgs; [
       antigravity-cli
