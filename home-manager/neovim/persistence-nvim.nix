@@ -1,29 +1,25 @@
 {
   pkgs,
-  miko,
   ...
 }:
 {
-  home.file = miko.getDocs [
-    {
-      filePath = "neovim/persistence-nvim";
-      docs = ''
-        # Neovim persistence.nvim
+  miko.docs = {
+    "neovim/persistence-nvim" = ''
+      # Neovim persistence.nvim
 
-        Persistence.nvim is a session plugin for Neovim.
+      Persistence.nvim is a session plugin for Neovim.
 
-        [Repository](https://github.com/folke/persistence.nvim)
+      [Repository](https://github.com/folke/persistence.nvim)
 
-        ## Keybindings
+      ## Keybindings
 
-        | Description            | Key          |
-        | ---                    | ---          |
-        | Load session           | `<leader>sl` |
-        | Select session         | `<leader>sc` |
-        | Stop auto-save session | `<leader>ss` |
-      '';
-    }
-  ];
+      | Description            | Key          |
+      | ---                    | ---          |
+      | Load session           | `<leader>sl` |
+      | Select session         | `<leader>sc` |
+      | Stop auto-save session | `<leader>ss` |
+    '';
+  };
 
   programs.neovim.plugins = with pkgs.vimPlugins; [
     {

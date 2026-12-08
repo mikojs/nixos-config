@@ -1,33 +1,29 @@
 {
   pkgs,
-  miko,
   ...
 }:
 {
-  home.file = miko.getDocs [
-    {
-      filePath = "neovim/toggleterm-nvim";
-      docs = ''
-        # Neovim toggleterm.nvim
+  miko.docs = {
+    "neovim/toggleterm-nvim" = ''
+      # Neovim toggleterm.nvim
 
-        Toggleterm.nvim is a terminal plugin for Neovim.
+      Toggleterm.nvim is a terminal plugin for Neovim.
 
-        [Repository](https://github.com/akinsho/toggleterm.nvim)
+      [Repository](https://github.com/akinsho/toggleterm.nvim)
 
-        ## Keybindings
+      ## Keybindings
 
-        | Description                            | Key          |
-        | ---                                    | ---          |
-        | Toggle terminal                        | `<leader>Tn` |
-        | Toggle vertical terminal               | `<leader>Tv` |
-        | Toggle horizontal terminal             | `<leader>Th` |
-        | Toggle tab terminal                    | `<leader>Tt` |
-        | Send selection to terminal             | `<leader>st` |
-        | Send file ref (path:lines) to terminal | `<leader>sl` |
-        | Exit terminal mode                     | `<Esc>`      |
-      '';
-    }
-  ];
+      | Description                            | Key          |
+      | ---                                    | ---          |
+      | Toggle terminal                        | `<leader>Tn` |
+      | Toggle vertical terminal               | `<leader>Tv` |
+      | Toggle horizontal terminal             | `<leader>Th` |
+      | Toggle tab terminal                    | `<leader>Tt` |
+      | Send selection to terminal             | `<leader>st` |
+      | Send file ref (path:lines) to terminal | `<leader>sl` |
+      | Exit terminal mode                     | `<Esc>`      |
+    '';
+  };
 
   programs.neovim.plugins = with pkgs.vimPlugins; [
     {

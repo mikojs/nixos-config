@@ -1,21 +1,17 @@
 {
   pkgs,
-  miko,
   ...
 }:
 {
-  home.file = miko.getDocs [
-    {
-      filePath = "neovim/lualine-nvim";
-      docs = ''
-        # Neovim lualine.nvim
+  miko.docs = {
+    "neovim/lualine-nvim" = ''
+      # Neovim lualine.nvim
 
-        Lualine.nvim is a statusline plugin for Neovim.
+      Lualine.nvim is a statusline plugin for Neovim.
 
-        [Repository](https://github.com/nvim-lualine/lualine.nvim)
-      '';
-    }
-  ];
+      [Repository](https://github.com/nvim-lualine/lualine.nvim)
+    '';
+  };
 
   programs.neovim.plugins = with pkgs.vimPlugins; [
     {
