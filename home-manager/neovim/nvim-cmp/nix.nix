@@ -3,14 +3,16 @@
   ...
 }:
 {
-  packages = with pkgs; [ nil ];
+  home.packages = with pkgs; [ nil ];
 
-  support = [ "- `nil`: Nix language server." ];
+  miko.neovim.cmp = {
+    support = [ "- `nil`: Nix language server." ];
 
-  config = ''
-    vim.lsp.config("nil_ls", {
-      capabilities = capabilities,
-    })
-    vim.lsp.enable("nil_ls")
-  '';
+    config = ''
+      vim.lsp.config("nil_ls", {
+        capabilities = capabilities,
+      })
+      vim.lsp.enable("nil_ls")
+    '';
+  };
 }
