@@ -1,7 +1,6 @@
 {
   lib,
   pkgs,
-  miko,
   inputs,
   stateVersion,
   isMac,
@@ -62,7 +61,6 @@ with builtins;
     useUserPackages = true;
     extraSpecialArgs = {
       inherit
-        miko
         timezones
         ;
     };
