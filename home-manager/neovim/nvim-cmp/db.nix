@@ -1,31 +1,27 @@
 {
   pkgs,
-  miko,
   ...
 }:
 {
-  home.file = miko.getDocs [
-    {
-      filePath = "neovim/sqls-nvim";
-      docs = ''
-        # sqls.nvim
+  miko.docs = {
+    "neovim/sqls-nvim" = ''
+      # sqls.nvim
 
-        A neovim plugin for SQL.
+      A neovim plugin for SQL.
 
-        [Repository](https://github.com/nanotee/sqls.nvim)
+      [Repository](https://github.com/nanotee/sqls.nvim)
 
-        ```nvim
-        // Only in .sql files
-        :Sqls...
+      ```nvim
+      // Only in .sql files
+      :Sqls...
 
-        // Load a database connection dynamically
-        // Usage: SqlsLoad <alias> <shell-command-that-outputs-connection-url>
-        // Example: SqlsLoad mydb echo postgresql://localhost/mydb
-        :SqlsLoad <alias> <cmd...>
-        ```
-      '';
-    }
-  ];
+      // Load a database connection dynamically
+      // Usage: SqlsLoad <alias> <shell-command-that-outputs-connection-url>
+      // Example: SqlsLoad mydb echo postgresql://localhost/mydb
+      :SqlsLoad <alias> <cmd...>
+      ```
+    '';
+  };
 
   home.packages = with pkgs; [
     sqls

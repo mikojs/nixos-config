@@ -3,7 +3,6 @@
   config,
   lib,
   pkgs,
-  miko,
   ...
 }:
 with lib;
@@ -45,36 +44,31 @@ in
   };
 
   config = {
-    home.file = miko.getDocs [
-      {
-        filePath = "neovim/conform-nvim";
-        docs = ''
-          # Neovim conform.nvim
+    miko.docs."neovim/conform-nvim" = ''
+      # Neovim conform.nvim
 
-          Conform.nvim is a formatter plugin for Neovim.
+      Conform.nvim is a formatter plugin for Neovim.
 
-          [Repository](https://github.com/stevearc/conform.nvim)
+      [Repository](https://github.com/stevearc/conform.nvim)
 
-          ## Keybindings
+      ## Keybindings
 
-          | Description                        | Key           |
-          | ---                                | ---           |
-          | Toggle autoformat for all files    | `<leader>ccT` |
-          | Toggle autoformat for current file | `<leader>cct` |
-          ${
-            if length cfg.support <= 0 then
-              ""
-            else
-              ''
+      | Description                        | Key           |
+      | ---                                | ---           |
+      | Toggle autoformat for all files    | `<leader>ccT` |
+      | Toggle autoformat for current file | `<leader>cct` |
+      ${
+        if length cfg.support <= 0 then
+          ""
+        else
+          ''
 
-                ## Support packages
+            ## Support packages
 
-                ${concatStringsSep "\n" cfg.support}
-              ''
-          }
-        '';
+            ${concatStringsSep "\n" cfg.support}
+          ''
       }
-    ];
+    '';
 
     programs.neovim.plugins =
       with pkgs.vimPlugins;

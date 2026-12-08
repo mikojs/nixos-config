@@ -1,21 +1,17 @@
 {
   pkgs,
-  miko,
   ...
 }:
 {
-  home.file = miko.getDocs [
-    {
-      filePath = "neovim/onenord-nvim";
-      docs = ''
-        # Neovim onenord.nvim
+  miko.docs = {
+    "neovim/onenord-nvim" = ''
+      # Neovim onenord.nvim
 
-        Onenord.nvim is a colorscheme plugin for Neovim.
+      Onenord.nvim is a colorscheme plugin for Neovim.
 
-        [Repository](https://github.com/rmehri01/onenord.nvim)
-      '';
-    }
-  ];
+      [Repository](https://github.com/rmehri01/onenord.nvim)
+    '';
+  };
 
   programs.neovim.plugins = with pkgs.vimPlugins; [
     {

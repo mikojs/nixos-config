@@ -1,207 +1,183 @@
 {
   pkgs,
-  miko,
   ...
 }:
 {
-  home.file = miko.getDocs [
-    {
-      filePath = "neovim/mini-nvim";
-      docs = ''
-        # Neovim mini.nvim
+  miko.docs = {
+    "neovim/mini-nvim" = ''
+      # Neovim mini.nvim
 
-        Mini.nvim is a plugin for Neovim that provides small utilities.
+      Mini.nvim is a plugin for Neovim that provides small utilities.
 
-        [Repository](https://github.com/echasnovski/mini.nvim)
-      '';
-    }
-    {
-      filePath = "neovim/mini-nvim/mini-icons";
-      docs = ''
-        # Mini.nvim mini.icons
+      [Repository](https://github.com/echasnovski/mini.nvim)
+    '';
 
-        Mini.icons is an icon provider.
+    "neovim/mini-nvim/mini-icons" = ''
+      # Mini.nvim mini.icons
 
-        [Repository](https://github.com/echasnovski/mini.icons)
-      '';
-    }
-    {
-      filePath = "neovim/mini-nvim/mini-notify";
-      docs = ''
-        # Mini.nvim mini.notify
+      Mini.icons is an icon provider.
 
-        Mini.notify is a notification plugin for Neovim.
+      [Repository](https://github.com/echasnovski/mini.icons)
+    '';
 
-        [Repository](https://github.com/echasnovski/mini.notify)
-      '';
-    }
-    {
-      filePath = "neovim/mini-nvim/mini-trailspace";
-      docs = ''
-        # Mini.nvim mini.trailspace
+    "neovim/mini-nvim/mini-notify" = ''
+      # Mini.nvim mini.notify
 
-        Mini.trailspace is a trailing space highlighter.
+      Mini.notify is a notification plugin for Neovim.
 
-        [Repository](https://github.com/echasnovski/mini.trailspace)
-      '';
-    }
-    {
-      filePath = "neovim/mini-nvim/mini-files";
-      docs = ''
-        # Mini.nvim mini.files
+      [Repository](https://github.com/echasnovski/mini.notify)
+    '';
 
-        Mini.files is a file explorer for Neovim.
+    "neovim/mini-nvim/mini-trailspace" = ''
+      # Mini.nvim mini.trailspace
 
-        [Repository](https://github.com/echasnovski/mini.files)
+      Mini.trailspace is a trailing space highlighter.
 
-        ## Keybindings
+      [Repository](https://github.com/echasnovski/mini.trailspace)
+    '';
 
-        | Description         | Key         |
-        | ---                 | ---         |
-        | Manipulate files    | `<leader>f` |
-        | Close explorer      | `q`         |
-        | Go into directory   | `l`         |
-        | Go out of directory | `h`         |
-        | Reset file explorer | `<BS>`      |
-        | Sync file explorer  | `=`         |
-      '';
-    }
-    {
-      filePath = "neovim/mini-nvim/mini-ai";
-      docs = ''
-        # Mini.nvim mini.ai
+    "neovim/mini-nvim/mini-files" = ''
+      # Mini.nvim mini.files
 
-        Mini.ai is a textobject plugin for Neovim.
+      Mini.files is a file explorer for Neovim.
 
-        [Repository](https://github.com/echasnovski/mini.ai)
+      [Repository](https://github.com/echasnovski/mini.files)
 
-        ## Keybindings
+      ## Keybindings
 
-        | Description                    | Key  |
-        | ---                            | ---  |
-        | Find arround textobject        | `a`  |
-        | Find inside textobject         | `i`  |
-        | Go to left arround textobject  | `g[` |
-        | Go to right arround textobject | `g]` |
-      '';
-    }
-    {
-      filePath = "neovim/mini-nvim/mini-surround";
-      docs = ''
-        # Mini.nvim mini.surround
+      | Description         | Key         |
+      | ---                 | ---         |
+      | Manipulate files    | `<leader>f` |
+      | Close explorer      | `q`         |
+      | Go into directory   | `l`         |
+      | Go out of directory | `h`         |
+      | Reset file explorer | `<BS>`      |
+      | Sync file explorer  | `=`         |
+    '';
 
-        Mini.surround is a surround plugin for Neovim.
+    "neovim/mini-nvim/mini-ai" = ''
+      # Mini.nvim mini.ai
 
-        [Repository](https://github.com/echasnovski/mini.surround)
+      Mini.ai is a textobject plugin for Neovim.
 
-        ## Keybindings
+      [Repository](https://github.com/echasnovski/mini.ai)
 
-        | Description                                | Key  |
-        | ---                                        | ---  |
-        | Add surrounding in Normal and Visual modes | `sa` |
-        | Delete surrounding                         | `sd` |
-        | Find surrounding (to the right)            | `sf` |
-        | Find surrounding (to the left)             | `sF` |
-        | Highlight surrounding                      | `sh` |
-        | Replace surrounding                        | `sr` |
-        | Update n_lines                             | `sn` |
-        | Suffix to search with "prev" method        | `l`  |
-        | Suffix to search with "next" method        | `n`  |
-      '';
-    }
-    {
-      filePath = "neovim/mini-nvim/mini-bracketed";
-      docs = ''
-        # Mini.nvim mini.bracketed
+      ## Keybindings
 
-        Go forward/backward with square brackets
+      | Description                    | Key  |
+      | ---                            | ---  |
+      | Find arround textobject        | `a`  |
+      | Find inside textobject         | `i`  |
+      | Go to left arround textobject  | `g[` |
+      | Go to right arround textobject | `g]` |
+    '';
 
-        [Repository](https://github.com/echasnovski/mini.bracketed)
+    "neovim/mini-nvim/mini-surround" = ''
+      # Mini.nvim mini.surround
 
-        ## Keybindings
+      Mini.surround is a surround plugin for Neovim.
 
-        | Description                                       | Key                 |
-        | ---                                               | ---                 |
-        | Buffer                                            | `[B` `[b` `]b` `]B` |
-        | Comment block                                     | `[C` `[c` `]c` `]C` |
-        | Conflict marker                                   | `[X` `[x` `]x` `]X` |
-        | Diagnostic                                        | `[D` `[d` `]d` `]D` |
-        | File on disk                                      | `[F` `[f` `]f` `]F` |
-        | Indent change                                     | `[I` `[i` `]i` `]I` |
-        | Jump from jumplist                                | `[J` `[j` `]j` `]J` |
-        | Location from location list                       | `[L` `[l` `]l` `]L` |
-        | Old files                                         | `[O` `[o` `]o` `]O` |
-        | Quickfix entry from quickfix list                 | `[Q` `[q` `]q` `]Q` |
-        | Tree-sitter node and parents                      | `[T` `[t` `]t` `]T` |
-        | Undo states from specially tracked linear history | `[U` `[u` `]u` `]U` |
-        | Window in current tab                             | `[W` `[w` `]w` `]W` |
-        | Yank selection replacing latest put region        | `[Y` `[y` `]y` `]Y` |
-      '';
-    }
-    {
-      filePath = "neovim/mini-nvim/mini-comment";
-      docs = ''
-        # Mini.nvim mini.comment
+      [Repository](https://github.com/echasnovski/mini.surround)
 
-        Comment lines
+      ## Keybindings
 
-        [Repository](https://github.com/echasnovski/mini.comment)
+      | Description                                | Key  |
+      | ---                                        | ---  |
+      | Add surrounding in Normal and Visual modes | `sa` |
+      | Delete surrounding                         | `sd` |
+      | Find surrounding (to the right)            | `sf` |
+      | Find surrounding (to the left)             | `sF` |
+      | Highlight surrounding                      | `sh` |
+      | Replace surrounding                        | `sr` |
+      | Update n_lines                             | `sn` |
+      | Suffix to search with "prev" method        | `l`  |
+      | Suffix to search with "next" method        | `n`  |
+    '';
 
-        ## Keybindings
+    "neovim/mini-nvim/mini-bracketed" = ''
+      # Mini.nvim mini.bracketed
 
-        | Description                    | Key   |
-        | ---                            | ---   |
-        | Toggle comment                 | `gc`  |
-        | Toggle comment on current line | `gcc` |
-      '';
-    }
-    {
-      filePath = "neovim/mini-nvim/mini-move";
-      docs = ''
-        # Mini.nvim mini.move
+      Go forward/backward with square brackets
 
-        Move any selection in any direction
+      [Repository](https://github.com/echasnovski/mini.bracketed)
 
-        [Repository](https://github.com/echasnovski/mini.move)
+      ## Keybindings
 
-        ## Keybindings
+      | Description                                       | Key                 |
+      | ---                                               | ---                 |
+      | Buffer                                            | `[B` `[b` `]b` `]B` |
+      | Comment block                                     | `[C` `[c` `]c` `]C` |
+      | Conflict marker                                   | `[X` `[x` `]x` `]X` |
+      | Diagnostic                                        | `[D` `[d` `]d` `]D` |
+      | File on disk                                      | `[F` `[f` `]f` `]F` |
+      | Indent change                                     | `[I` `[i` `]i` `]I` |
+      | Jump from jumplist                                | `[J` `[j` `]j` `]J` |
+      | Location from location list                       | `[L` `[l` `]l` `]L` |
+      | Old files                                         | `[O` `[o` `]o` `]O` |
+      | Quickfix entry from quickfix list                 | `[Q` `[q` `]q` `]Q` |
+      | Tree-sitter node and parents                      | `[T` `[t` `]t` `]T` |
+      | Undo states from specially tracked linear history | `[U` `[u` `]u` `]U` |
+      | Window in current tab                             | `[W` `[w` `]w` `]W` |
+      | Yank selection replacing latest put region        | `[Y` `[y` `]y` `]Y` |
+    '';
 
-        | Description | Key     |
-        | ---         | ---     |
-        | Move left   | `<M-h>` |
-        | Move right  | `<M-l>` |
-        | Move down   | `<M-j>` |
-        | Move up     | `<M-k>` |
-      '';
-    }
-    {
-      filePath = "neovim/mini-nvim/mini-align";
-      docs = ''
-        # Mini.nvim mini.align
+    "neovim/mini-nvim/mini-comment" = ''
+      # Mini.nvim mini.comment
 
-        Align text interactively
+      Comment lines
 
-        [Repository](https://github.com/echasnovski/mini.align)
+      [Repository](https://github.com/echasnovski/mini.comment)
 
-        ## Keybindings
+      ## Keybindings
 
-        | Description                           | Key  |
-        | ---                                   | ---  |
-        | Align text interactively              | `ga` |
-        | Align text interactively with preview | `gA` |
+      | Description                    | Key   |
+      | ---                            | ---   |
+      | Toggle comment                 | `gc`  |
+      | Toggle comment on current line | `gcc` |
+    '';
 
-        | Description             | Key  |
-        | ---                     | ---  |
-        | Enter split pattern     | `s`  |
-        | Choose justify side     | `j`  |
-        | Enter merge delimiter   | `m`  |
-        | Enhanced setup for '='  | `=`  |
-        | Enhanced setup for ','  | `,`  |
-        | Enhanced setup for '\|' | `\|` |
-        | Enhanced setup for ' '  | ` `  |
-      '';
-    }
-  ];
+    "neovim/mini-nvim/mini-move" = ''
+      # Mini.nvim mini.move
+
+      Move any selection in any direction
+
+      [Repository](https://github.com/echasnovski/mini.move)
+
+      ## Keybindings
+
+      | Description | Key     |
+      | ---         | ---     |
+      | Move left   | `<M-h>` |
+      | Move right  | `<M-l>` |
+      | Move down   | `<M-j>` |
+      | Move up     | `<M-k>` |
+    '';
+
+    "neovim/mini-nvim/mini-align" = ''
+      # Mini.nvim mini.align
+
+      Align text interactively
+
+      [Repository](https://github.com/echasnovski/mini.align)
+
+      ## Keybindings
+
+      | Description                           | Key  |
+      | ---                                   | ---  |
+      | Align text interactively              | `ga` |
+      | Align text interactively with preview | `gA` |
+
+      | Description             | Key  |
+      | ---                     | ---  |
+      | Enter split pattern     | `s`  |
+      | Choose justify side     | `j`  |
+      | Enter merge delimiter   | `m`  |
+      | Enhanced setup for '='  | `=`  |
+      | Enhanced setup for ','  | `,`  |
+      | Enhanced setup for '\|' | `\|` |
+      | Enhanced setup for ' '  | ` `  |
+    '';
+  };
 
   programs.neovim.plugins = with pkgs.vimPlugins; [
     {

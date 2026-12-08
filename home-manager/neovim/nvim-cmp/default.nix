@@ -3,7 +3,6 @@
   config,
   lib,
   pkgs,
-  miko,
   ...
 }:
 with lib;
@@ -45,47 +44,42 @@ in
   };
 
   config = {
-    home.file = miko.getDocs [
-      {
-        filePath = "neovim/nvim-cmp";
-        docs = ''
-          # Neovim nvim-cmp
+    miko.docs."neovim/nvim-cmp" = ''
+      # Neovim nvim-cmp
 
-          Nvim-cmp is a completion plugin for Neovim.
+      Nvim-cmp is a completion plugin for Neovim.
 
-          [Repository](https://github.com/hrsh7th/nvim-cmp)
+      [Repository](https://github.com/hrsh7th/nvim-cmp)
 
-          ## Keybindings
+      ## Keybindings
 
-          | Description      | Key          |
-          | ---              | ---          |
-          | Show information | `<leader>li` |
-          | Show diagnostics | `<leader>ld` |
-          | Rename           | `<leader>lr` |
+      | Description      | Key          |
+      | ---              | ---          |
+      | Show information | `<leader>li` |
+      | Show diagnostics | `<leader>ld` |
+      | Rename           | `<leader>lr` |
 
-          | Description      | Key          |
-          | ---              | ---          |
-          | Snippet          |              |
-          | Scroll up        | `<C-b>`      |
-          | Scroll down      | `<C-f>`      |
-          | Complete         | `<C-Space>`  |
-          | Abort            | `<C-e>`      |
-          | Confirm          | `<CR>`       |
-          | Select           | `<Tab>`      |
-          ${
-            if length cfg.support <= 0 then
-              ""
-            else
-              ''
+      | Description      | Key          |
+      | ---              | ---          |
+      | Snippet          |              |
+      | Scroll up        | `<C-b>`      |
+      | Scroll down      | `<C-f>`      |
+      | Complete         | `<C-Space>`  |
+      | Abort            | `<C-e>`      |
+      | Confirm          | `<CR>`       |
+      | Select           | `<Tab>`      |
+      ${
+        if length cfg.support <= 0 then
+          ""
+        else
+          ''
 
-                ## Support packages
+            ## Support packages
 
-                ${concatStringsSep "\n" cfg.support}
-              ''
-          }
-        '';
+            ${concatStringsSep "\n" cfg.support}
+          ''
       }
-    ];
+    '';
 
     programs.neovim.plugins =
       with pkgs.vimPlugins;
