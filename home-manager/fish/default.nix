@@ -5,91 +5,63 @@
   ...
 }:
 with lib;
-let
-  getConfig =
-    miko.getConfig
-      [
-        ./nord.nix
-        ./tide.nix
-      ]
-      {
-        inherit
-          lib
-          pkgs
-          miko
-          ;
-      };
-in
 {
-  home = {
-    file =
-      getConfig
-        [
-          "home"
-          "file"
-        ]
-        (
-          miko.getDocs [
-            {
-              filePath = "fish";
-              docs = ''
-                # Fish
+  imports = [
+    ./nord.nix
+    ./tide.nix
+  ];
 
-                Fish is a user-friendly command line shell.
+  home.file = miko.getDocs [
+    {
+      filePath = "fish";
+      docs = ''
+        # Fish
 
-                [Repository](https://github.com/fish-shell/fish-shell)
-              '';
-            }
-            {
-              filePath = "nix";
-              docs = ''
-                # Nix
+        Fish is a user-friendly command line shell.
 
-                Nix is a package manager.
+        [Repository](https://github.com/fish-shell/fish-shell)
+      '';
+    }
+    {
+      filePath = "nix";
+      docs = ''
+        # Nix
 
-                [Repository](https://github.com/NixOS/nixpkgs)
+        Nix is a package manager.
 
-                ## Alias
+        [Repository](https://github.com/NixOS/nixpkgs)
 
-                - `nsf`: Run `nix-shell` with fish-shell.
-              '';
-            }
-            {
-              filePath = "docker";
-              docs = ''
-                # Docker
+        ## Alias
 
-                Docker is used to run containers.
+        - `nsf`: Run `nix-shell` with fish-shell.
+      '';
+    }
+    {
+      filePath = "docker";
+      docs = ''
+        # Docker
 
-                [Repository](https://github.com/docker/cli)
-                ${
-                  if pkgs.stdenv.isDarwin then
-                    ''
+        Docker is used to run containers.
 
-                      ## Gotcha
+        [Repository](https://github.com/docker/cli)
+        ${
+          if pkgs.stdenv.isDarwin then
+            ''
 
-                      We don't support it in MacOS. [Here](https://github.com/nix-darwin/nix-darwin/issues/112) are details.
-                      Please install it manually.
-                    ''
-                  else
-                    ""
-                }
-                ## Alias
+              ## Gotcha
 
-                - `dsd`: Run `Docker system df`. Show docker disk usage.
-              '';
-            }
-          ]
-        );
+              We don't support it in MacOS. [Here](https://github.com/nix-darwin/nix-darwin/issues/112) are details.
+              Please install it manually.
+            ''
+          else
+            ""
+        }
+        ## Alias
 
-    packages =
-      getConfig
-        [
-          "home"
-          "packages"
-        ]
-        [ ];
-  };
+        - `dsd`: Run `Docker system df`. Show docker disk usage.
+      '';
+    }
+  ];
 
   programs.fish = with builtins; {
     enable = true;
@@ -99,37 +71,14 @@ in
       set fish_key_bindings fish_default_key_bindings
     '';
 
-    interactiveShellInit =
-      getConfig
-        [
-          "programs"
-          "fish"
-          "interactiveShellInit"
-        ]
-        ''
-          # Disable Greeting
-          set fish_greeting
-        '';
+    interactiveShellInit = ''
+      # Disable Greeting
+      set fish_greeting
+    '';
 
-    plugins =
-      getConfig
-        [
-          "programs"
-          "fish"
-          "plugins"
-        ]
-        [ ];
-
-    shellAliases =
-      getConfig
-        [
-          "programs"
-          "fish"
-          "shellAliases"
-        ]
-        {
-          dsd = "docker system df";
-          nsf = ''nix-shell --run "SHELL=$SHELL; fish"'';
-        };
+    shellAliases = {
+      dsd = "docker system df";
+      nsf = ''nix-shell --run "SHELL=$SHELL; fish"'';
+    };
   };
 }

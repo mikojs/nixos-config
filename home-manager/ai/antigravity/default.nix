@@ -1,8 +1,7 @@
+{ ai, aiInitFiles }:
 {
-  ai,
   pkgs,
   miko,
-  aiInitFiles,
   ...
 }:
 with builtins;
