@@ -1,7 +1,7 @@
+{ aiInitFiles, ... }:
 {
   pkgs,
   miko,
-  aiInitFiles,
   ...
 }:
 {

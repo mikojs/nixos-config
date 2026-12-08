@@ -6,7 +6,6 @@
 {
   lib,
   pkgs,
-  miko,
   ...
 }:
 with lib;
@@ -61,52 +60,20 @@ ${a.geminiMD}" else ""}" > $HOME/.gemini/GEMINI.md
         rm -rf $HOME/Library/Application\ Support/rtk/filters.toml
         rm -rf $HOME/Library/Application\ Support/rtk/.hook_warn_last
       '';
-  getConfig =
-    miko.getConfig
-      (
-        [
-          ./rtk.nix
-          ./obsidian.nix
-          ./docker-sbx.nix
-        ]
-        ++ (map (a: ./${a.name}) ai)
-      )
-      {
-        inherit
-          ai
-          pkgs
-          miko
-          aiInitFiles
-          ;
-      };
 in
 if !useAI then
   { }
 else
   {
-    home = {
-      file = getConfig [
-        "home"
-        "file"
-      ] { };
-
-      packages =
-        getConfig
-          [
-            "home"
-            "packages"
-          ]
-          [ ];
-    };
+    imports = [
+      ./rtk.nix
+      ./obsidian.nix
+      ./docker-sbx.nix
+    ]
+    ++ (map (a: import ./${a.name} { inherit ai aiInitFiles; }) ai);
 
     programs = {
       fish.interactiveShellInit = ''
-        ${getConfig [
-          "programs"
-          "fish"
-          "interactiveShellInit"
-        ] ""}
-
         # check ai files
         for storePath in (find ${aiInitFiles} -type f)
           set -l relPath (string replace -- "${aiInitFiles}" "$HOME" $storePath)

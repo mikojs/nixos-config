@@ -1,5 +1,4 @@
 {
-  ai,
   languages,
   ...
 }:
@@ -11,45 +10,6 @@
 }:
 with builtins;
 let
-  getConfig =
-    miko.getConfig
-      (
-        [
-          # Colorschema
-          ./onenord-nvim.nix
-          # UI
-          ./lualine-nvim.nix
-          # Lsp
-          ./nvim-cmp
-          # Editor
-          ./vim-rzip.nix
-          ./url-open.nix
-          ./which-key-nvim.nix
-          ./telescope-nvim.nix
-          ./gitsigns-nvim.nix
-          ./toggleterm-nvim.nix
-          ./barbar-nvim.nix
-          ./persistence-nvim.nix
-          ./todo-comments-nvim.nix
-          # Viewer
-          ./markview-nvim.nix
-          # Coding
-          ./mini-nvim.nix
-          # Formatting
-          ./conform-nvim
-        ]
-        ++ (filter pathExists (map (l: ./languages/${l.language}.nix) languages))
-      )
-      {
-        inherit
-          lib
-          pkgs
-          miko
-          ai
-          languages
-          ;
-      };
-
   # FIXME: https://github.com/nix-community/nixvim/discussions/4304
   treesitterPlugins = pkgs.vimUtils.buildVimPlugin {
     name = "treesitter-plugins";
@@ -104,71 +64,71 @@ let
   };
 in
 {
-  home = {
-    file =
-      getConfig
-        [
-          "home"
-          "file"
-        ]
-        (
-          miko.getDocs [
-            {
-              filePath = "neovim";
-              docs = ''
-                # Neovim
+  # The module system merges list definitions from imports in reverse, and the plugin
+  # configs in init.lua follow programs.neovim.plugins, so reverse to keep this order.
+  imports = lib.reverseList (
+    [
+      # Colorschema
+      ./onenord-nvim.nix
+      # UI
+      ./lualine-nvim.nix
+      # Lsp
+      (import ./nvim-cmp { inherit languages; })
+      # Editor
+      ./vim-rzip.nix
+      ./url-open.nix
+      ./which-key-nvim.nix
+      ./telescope-nvim.nix
+      ./gitsigns-nvim.nix
+      ./toggleterm-nvim.nix
+      ./barbar-nvim.nix
+      ./persistence-nvim.nix
+      ./todo-comments-nvim.nix
+      # Viewer
+      ./markview-nvim.nix
+      # Coding
+      ./mini-nvim.nix
+      # Formatting
+      (import ./conform-nvim { inherit languages; })
+    ]
+    ++ (filter pathExists (map (l: ./languages/${l.language}.nix) languages))
+  );
 
-                Neovim is a Vim-fork focused on extensibility and agility.
+  home.file = miko.getDocs [
+    {
+      filePath = "neovim";
+      docs = ''
+        # Neovim
 
-                [Repository](https://github.com/neovim/neovim)
+        Neovim is a Vim-fork focused on extensibility and agility.
 
-                ## Keybindings
+        [Repository](https://github.com/neovim/neovim)
 
-                | Description           | Key           |
-                | ---                   | ---           |
-                | Increase height by 10 | `<leader>wh+` |
-                | Decrease height by 10 | `<leader>wh-` |
-                | Increase width by 20  | `<leader>ww+` |
-                | Decrease width by 20  | `<leader>ww-` |
+        ## Keybindings
 
-                | Description             | Key          |
-                | ---                     | ---          |
-                | Copy current file path  | `<leader>cf` |
-                | Copy relative file path | `<leader>cr` |
+        | Description           | Key           |
+        | ---                   | ---           |
+        | Increase height by 10 | `<leader>wh+` |
+        | Decrease height by 10 | `<leader>wh-` |
+        | Increase width by 20  | `<leader>ww+` |
+        | Decrease width by 20  | `<leader>ww-` |
 
-                | Description                     | Key          |
-                | ---                             | ---          |
-                | Toggle diagnostic virtual lines | `<leader>dt` |
-              '';
-            }
-          ]
-        );
+        | Description             | Key          |
+        | ---                     | ---          |
+        | Copy current file path  | `<leader>cf` |
+        | Copy relative file path | `<leader>cr` |
 
-    packages =
-      getConfig
-        [
-          "home"
-          "packages"
-        ]
-        [ ];
-  };
-
-  xdg.configFile = getConfig [
-    "xdg"
-    "configFile"
-  ] { };
+        | Description                     | Key          |
+        | ---                             | ---          |
+        | Toggle diagnostic virtual lines | `<leader>dt` |
+      '';
+    }
+  ];
 
   programs.neovim = {
     enable = true;
     defaultEditor = true;
-    plugins =
-      getConfig
-        [
-          "programs"
-          "neovim"
-          "plugins"
-        ]
-        [ treesitterPlugins ];
+    plugins = lib.mkBefore [ treesitterPlugins ];
 
     extraConfig = ''
       set encoding=utf-8

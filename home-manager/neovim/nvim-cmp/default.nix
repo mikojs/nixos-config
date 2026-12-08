@@ -1,8 +1,8 @@
+{ languages }:
 {
   lib,
   pkgs,
   miko,
-  languages,
   ...
 }:
 with lib;
