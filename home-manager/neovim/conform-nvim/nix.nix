@@ -3,11 +3,13 @@
   ...
 }:
 {
-  packages = with pkgs; [
+  home.packages = with pkgs; [
     nixfmt
   ];
 
-  support = [ "- `nixfmt`: Formats Nix." ];
+  miko.neovim.conform = {
+    support = [ "- `nixfmt`: Formats Nix." ];
 
-  formatter = ''nix = { "nixfmt" },'';
+    formatter = ''nix = { "nixfmt" },'';
+  };
 }

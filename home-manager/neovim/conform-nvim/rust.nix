@@ -3,11 +3,13 @@
   ...
 }:
 {
-  packages = with pkgs; [
+  home.packages = with pkgs; [
     rustfmt
   ];
 
-  support = [ "- `rustfmt`: Formats Rust." ];
+  miko.neovim.conform = {
+    support = [ "- `rustfmt`: Formats Rust." ];
 
-  formatter = ''rust = { "rustfmt" },'';
+    formatter = ''rust = { "rustfmt" },'';
+  };
 }

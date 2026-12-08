@@ -1,5 +1,6 @@
 { languages }:
 {
+  config,
   lib,
   pkgs,
   miko,
@@ -8,91 +9,106 @@
 with lib;
 with builtins;
 let
-  getConfig =
-    miko.getConfig
-      (filter pathExists (
-        lists.unique (
-          map (
-            l: if l.language == "postgresql" || l.language == "sqlite" then ./db.nix else ./${l.language}.nix
-          ) languages
-        )
-      ))
-      {
-        inherit pkgs;
-      };
-
-  support = getConfig [ "support" ] [ ];
+  cfg = config.miko.neovim.conform;
 in
 {
-  home = {
-    file = getConfig [ "file" ] (
-      miko.getDocs [
-        {
-          filePath = "neovim/conform-nvim";
-          docs = ''
-            # Neovim conform.nvim
+  # The module system merges list definitions from imports in reverse, so reverse to keep
+  # the language order in the docs and in the conform.nvim config.
+  imports = reverseList (
+    filter pathExists (
+      lists.unique (
+        map (
+          l: if l.language == "postgresql" || l.language == "sqlite" then ./db.nix else ./${l.language}.nix
+        ) languages
+      )
+    )
+  );
 
-            Conform.nvim is a formatter plugin for Neovim.
+  options.miko.neovim.conform = {
+    support = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      description = "Lines listing the support packages in the conform.nvim docs.";
+    };
 
-            [Repository](https://github.com/stevearc/conform.nvim)
+    init = mkOption {
+      type = types.lines;
+      default = "";
+      description = "Lua run before `require(\"conform\").setup`.";
+    };
 
-            ## Keybindings
-
-            | Description                        | Key           |
-            | ---                                | ---           |
-            | Toggle autoformat for all files    | `<leader>ccT` |
-            | Toggle autoformat for current file | `<leader>cct` |
-            ${
-              if length support <= 0 then
-                ""
-              else
-                ''
-
-                  ## Support packages
-
-                  ${concatStringsSep "\n" support}
-                ''
-            }
-          '';
-        }
-      ]
-    );
-
-    packages = getConfig [ "packages" ] [ ];
+    formatter = mkOption {
+      type = types.lines;
+      default = "";
+      description = "Entries of `formatters_by_ft` in the conform.nvim setup.";
+    };
   };
 
-  programs.neovim.plugins =
-    with pkgs.vimPlugins;
-    with builtins;
-    [
+  config = {
+    home.file = miko.getDocs [
       {
-        plugin = conform-nvim;
-        type = "lua";
-        config = ''
-          ${getConfig [ "init" ] ""}
+        filePath = "neovim/conform-nvim";
+        docs = ''
+          # Neovim conform.nvim
 
-          require("conform").setup({
-            formatters_by_ft = {
-              ${getConfig [ "formatter" ] ""}
-            },
-            format_on_save = function(bufnr)
-              if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
-                return
-              end
+          Conform.nvim is a formatter plugin for Neovim.
 
-              return { timeout_ms = 500, lsp_format = "fallback" }
-            end,
-          })
+          [Repository](https://github.com/stevearc/conform.nvim)
 
-          require("which-key").add({
-            { "<leader>ccT", function() vim.g.disable_autoformat = not vim.g.disable_autoformat end, desc = "Toggle autoformat for all files" },
-            {
-              "<leader>cct",
-              function() vim.b[vim.api.nvim_get_current_buf()].disable_autoformat = not vim.b[vim.api.nvim_get_current_buf()].disable_autoformat end,
-              desc = "Toggle autoformat for current file"
-            },
-          })
+          ## Keybindings
+
+          | Description                        | Key           |
+          | ---                                | ---           |
+          | Toggle autoformat for all files    | `<leader>ccT` |
+          | Toggle autoformat for current file | `<leader>cct` |
+          ${
+            if length cfg.support <= 0 then
+              ""
+            else
+              ''
+
+                ## Support packages
+
+                ${concatStringsSep "\n" cfg.support}
+              ''
+          }
         '';
       }
     ];
+
+    programs.neovim.plugins =
+      with pkgs.vimPlugins;
+      with builtins;
+      [
+        {
+          plugin = conform-nvim;
+          type = "lua";
+          config = ''
+            ${cfg.init}
+
+            require("conform").setup({
+              formatters_by_ft = {
+                ${cfg.formatter}
+              },
+              format_on_save = function(bufnr)
+                if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
+                  return
+                end
+
+                return { timeout_ms = 500, lsp_format = "fallback" }
+              end,
+            })
+
+            require("which-key").add({
+              { "<leader>ccT", function() vim.g.disable_autoformat = not vim.g.disable_autoformat end, desc = "Toggle autoformat for all files" },
+              {
+                "<leader>cct",
+                function() vim.b[vim.api.nvim_get_current_buf()].disable_autoformat = not vim.b[vim.api.nvim_get_current_buf()].disable_autoformat end,
+                desc = "Toggle autoformat for current file"
+              },
+            })
+          '';
+        }
+      ];
+  };
 }
