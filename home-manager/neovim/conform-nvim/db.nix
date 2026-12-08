@@ -3,11 +3,13 @@
   ...
 }:
 {
-  packages = with pkgs; [
+  home.packages = with pkgs; [
     pgformatter
   ];
 
-  support = [ "- `pgformatter`: Provides `pg_format`, which formats SQL." ];
+  miko.neovim.conform = {
+    support = [ "- `pgformatter`: Provides `pg_format`, which formats SQL." ];
 
-  formatter = ''sql = { "pg_format" },'';
+    formatter = ''sql = { "pg_format" },'';
+  };
 }
