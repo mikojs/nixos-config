@@ -1,31 +1,25 @@
 {
   pkgs,
-  miko,
   ...
 }:
 {
-  home.file = miko.getDocs [
-    {
-      filePath = "gh";
-      docs = ''
-        # GH
+  miko.docs = {
+    gh = ''
+      # GH
 
-        GitHub CLI is used to login to GitHub and control repositories.
+      GitHub CLI is used to login to GitHub and control repositories.
 
-        [Repository](https://github.com/cli/cli)
-      '';
-    }
-    {
-      filePath = "gh/poi";
-      docs = ''
-        # GH gh-poi
+      [Repository](https://github.com/cli/cli)
+    '';
 
-        Safely clean up your local branches.
+    "gh/poi" = ''
+      # GH gh-poi
 
-        [Repository](https://github.com/seachicken/gh-poi)
-      '';
-    }
-  ];
+      Safely clean up your local branches.
+
+      [Repository](https://github.com/seachicken/gh-poi)
+    '';
+  };
 
   programs.gh = {
     enable = true;

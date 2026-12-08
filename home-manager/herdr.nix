@@ -1,35 +1,31 @@
 {
   lib,
   pkgs,
-  miko,
   config,
   ...
 }:
 {
+  miko.docs = {
+    herdr-desktop = ''
+      # Herdr desktop
+
+      Herdr desktop (`herdr-app`) is a desktop app for terminals and coding agents, running on herdr-core.
+
+      [Repository](https://github.com/herdrdev/herdr-app)
+
+      ## Support packages
+
+      - `herdr-core` (`hc`): the runtime that runs every terminal and agent; the app
+        and the Herdr mobile app reach it. [Repository](https://github.com/herdrdev/herdr-core)
+
+      ## Gotcha
+
+      - On macOS, `~/.config/herdr-core/config.toml` pins new terminals to fish,
+        because the login shell herdr-core would otherwise start is still zsh.
+    '';
+  };
+
   home = {
-    file = miko.getDocs [
-      {
-        filePath = "herdr-desktop";
-        docs = ''
-          # Herdr desktop
-
-          Herdr desktop (`herdr-app`) is a desktop app for terminals and coding agents, running on herdr-core.
-
-          [Repository](https://github.com/herdrdev/herdr-app)
-
-          ## Support packages
-
-          - `herdr-core` (`hc`): the runtime that runs every terminal and agent; the app
-            and the Herdr mobile app reach it. [Repository](https://github.com/herdrdev/herdr-core)
-
-          ## Gotcha
-
-          - On macOS, `~/.config/herdr-core/config.toml` pins new terminals to fish,
-            because the login shell herdr-core would otherwise start is still zsh.
-        '';
-      }
-    ];
-
     packages = with pkgs; [
       herdr-core
       herdr-desktop

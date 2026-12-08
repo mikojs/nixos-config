@@ -1,28 +1,24 @@
 {
   lib,
   pkgs,
-  miko,
   timezones,
   ...
 }:
 with lib;
 optionalAttrs (length timezones > 0) {
-  home.file = miko.getDocs [
-    {
-      filePath = "times";
-      docs = ''
-        # times
+  miko.docs = {
+    times = ''
+      # times
 
-        Show the current time in each configured timezone.
+      Show the current time in each configured timezone.
 
-        [Code](https://github.com/mikojs/nixos-config/tree/main/home-manager/times.nix)
+      [Code](https://github.com/mikojs/nixos-config/tree/main/home-manager/times.nix)
 
-        ```sh
-        times
-        ```
-      '';
-    }
-  ];
+      ```sh
+      times
+      ```
+    '';
+  };
 
   home.packages = [
     (pkgs.writeShellApplication {
