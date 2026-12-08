@@ -1,6 +1,5 @@
 {
   pkgs,
-  miko,
   ...
 }:
 let
@@ -164,28 +163,25 @@ let
   };
 in
 {
+  miko.docs = {
+    initialize = ''
+      # initialize
+
+      Ask about each tool this machine expects to be set up, and run its login or
+      configure command.
+
+      [Code](https://github.com/mikojs/nixos-config/tree/main/home-manager/initialize.nix)
+
+      ## Gotcha
+
+      - It runs on every interactive fish shell, and each tool is probed live, so
+        logging out of `gh` or `tailscale` brings its question back.
+      - Answering `No` lasts 24 hours and is kept in `/tmp`. A tool declined because
+        it was broken is asked about again the next day rather than never.
+    '';
+  };
+
   home = {
-    file = miko.getDocs [
-      {
-        filePath = "initialize";
-        docs = ''
-          # initialize
-
-          Ask about each tool this machine expects to be set up, and run its login or
-          configure command.
-
-          [Code](https://github.com/mikojs/nixos-config/tree/main/home-manager/initialize.nix)
-
-          ## Gotcha
-
-          - It runs on every interactive fish shell, and each tool is probed live, so
-            logging out of `gh` or `tailscale` brings its question back.
-          - Answering `No` lasts 24 hours and is kept in `/tmp`. A tool declined because
-            it was broken is asked about again the next day rather than never.
-        '';
-      }
-    ];
-
     packages = [ initialize ];
   };
 

@@ -1,23 +1,19 @@
 {
   pkgs,
-  miko,
   ...
 }:
 {
+  miko.docs = {
+    oxker = ''
+      # Oxker
+
+      A simple tui to view & control docker containers.
+
+      [Repository](https://github.com/mrjackwills/oxker)
+    '';
+  };
+
   home = {
-    file = miko.getDocs [
-      {
-        filePath = "oxker";
-        docs = ''
-          # Oxker
-
-          A simple tui to view & control docker containers.
-
-          [Repository](https://github.com/mrjackwills/oxker)
-        '';
-      }
-    ];
-
     packages = with pkgs; [
       oxker
     ];

@@ -1,21 +1,17 @@
 {
   pkgs,
-  miko,
   ...
 }:
 {
-  home.file = miko.getDocs [
-    {
-      filePath = "fish/tide";
-      docs = ''
-        # Fish tide
+  miko.docs = {
+    "fish/tide" = ''
+      # Fish tide
 
-        Tide is the ultimate Fish prompt.
+      Tide is the ultimate Fish prompt.
 
-        [Repository](https://github.com/IlanCosman/tide)
-      '';
-    }
-  ];
+      [Repository](https://github.com/IlanCosman/tide)
+    '';
+  };
 
   programs.fish.plugins = with pkgs.fishPlugins; [
     {

@@ -76,6 +76,7 @@ with builtins;
             ++ [
               ./agent-browser.nix
               ./bottom.nix
+              ./docs.nix
               ./fastfetch.nix
               ./fd.nix
               ./fish
@@ -103,20 +104,15 @@ with builtins;
 
           home = {
             inherit stateVersion;
-
-            file = miko.getDocs [
-              {
-                filePath = "tailscale";
-                docs = ''
-                  # Tailscale
-
-                  Tailscale is used to build a private network.
-
-                  [Repository](https://github.com/tailscale/tailscale)
-                '';
-              }
-            ];
           };
+
+          miko.docs.tailscale = ''
+            # Tailscale
+
+            Tailscale is used to build a private network.
+
+            [Repository](https://github.com/tailscale/tailscale)
+          '';
         }
       ) users
     );

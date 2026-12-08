@@ -1,6 +1,5 @@
 {
   pkgs,
-  miko,
   ...
 }:
 let
@@ -12,40 +11,35 @@ let
   '';
 in
 {
-  home.file = miko.getDocs [
-    {
-      filePath = "tssh";
-      docs = ''
-        # tssh
+  miko.docs = {
+    tssh = ''
+      # tssh
 
-        SSH into a Tailscale node.
+      SSH into a Tailscale node.
 
-        [Code](https://github.com/mikojs/nixos-config/tree/main/home-manager/tailscale.nix)
+      [Code](https://github.com/mikojs/nixos-config/tree/main/home-manager/tailscale.nix)
 
-        ```sh
-        tssh <user>@<host>                        # interactive shell
-        tssh <user>@<host> forward <port> [...]   # forward ports to local
-        tssh <user>@<host> exec <cmd> [...]       # run commands remotely
-        ```
-      '';
-    }
-    {
-      filePath = "tdocker";
-      docs = ''
-        # tdocker
+      ```sh
+      tssh <user>@<host>                        # interactive shell
+      tssh <user>@<host> forward <port> [...]   # forward ports to local
+      tssh <user>@<host> exec <cmd> [...]       # run commands remotely
+      ```
+    '';
 
-        Run Docker against a remote Tailscale node via an SSH context.
+    tdocker = ''
+      # tdocker
 
-        [Code](https://github.com/mikojs/nixos-config/tree/main/home-manager/tailscale.nix)
+      Run Docker against a remote Tailscale node via an SSH context.
 
-        ```sh
-        tdocker <user>@<host> <docker args...>
-        ```
+      [Code](https://github.com/mikojs/nixos-config/tree/main/home-manager/tailscale.nix)
 
-        Creates a Docker context for the host on first use.
-      '';
-    }
-  ];
+      ```sh
+      tdocker <user>@<host> <docker args...>
+      ```
+
+      Creates a Docker context for the host on first use.
+    '';
+  };
 
   home.packages = [
     (pkgs.writeShellApplication {

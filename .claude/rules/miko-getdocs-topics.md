@@ -3,9 +3,9 @@ paths:
   - "**/*.nix"
 ---
 
-# `miko.getDocs` topic roster
+# `miko.docs` topic roster
 
-The `## <topic>` heading in a `miko.getDocs` `docs` string (see `miko-getdocs.md`) must
+The `## <topic>` heading in a `miko.docs` string (see `miko-getdocs.md`) must
 be one of the following. Don't invent a new one — if none fit, that's a sign the entry
 needs a heading added here, or belongs to a domain-specific extension (see
 `miko-getdocs.md`'s "Closing the `## <topic>` list").

@@ -1,7 +1,6 @@
 {
   lib,
   pkgs,
-  miko,
   ...
 }:
 with lib;
@@ -11,57 +10,50 @@ with lib;
     ./tide.nix
   ];
 
-  home.file = miko.getDocs [
-    {
-      filePath = "fish";
-      docs = ''
-        # Fish
+  miko.docs = {
+    fish = ''
+      # Fish
 
-        Fish is a user-friendly command line shell.
+      Fish is a user-friendly command line shell.
 
-        [Repository](https://github.com/fish-shell/fish-shell)
-      '';
-    }
-    {
-      filePath = "nix";
-      docs = ''
-        # Nix
+      [Repository](https://github.com/fish-shell/fish-shell)
+    '';
 
-        Nix is a package manager.
+    nix = ''
+      # Nix
 
-        [Repository](https://github.com/NixOS/nixpkgs)
+      Nix is a package manager.
 
-        ## Alias
+      [Repository](https://github.com/NixOS/nixpkgs)
 
-        - `nsf`: Run `nix-shell` with fish-shell.
-      '';
-    }
-    {
-      filePath = "docker";
-      docs = ''
-        # Docker
+      ## Alias
 
-        Docker is used to run containers.
+      - `nsf`: Run `nix-shell` with fish-shell.
+    '';
 
-        [Repository](https://github.com/docker/cli)
-        ${
-          if pkgs.stdenv.isDarwin then
-            ''
+    docker = ''
+      # Docker
 
-              ## Gotcha
+      Docker is used to run containers.
 
-              We don't support it in MacOS. [Here](https://github.com/nix-darwin/nix-darwin/issues/112) are details.
-              Please install it manually.
-            ''
-          else
-            ""
-        }
-        ## Alias
+      [Repository](https://github.com/docker/cli)
+      ${
+        if pkgs.stdenv.isDarwin then
+          ''
 
-        - `dsd`: Run `Docker system df`. Show docker disk usage.
-      '';
-    }
-  ];
+            ## Gotcha
+
+            We don't support it in MacOS. [Here](https://github.com/nix-darwin/nix-darwin/issues/112) are details.
+            Please install it manually.
+          ''
+        else
+          ""
+      }
+      ## Alias
+
+      - `dsd`: Run `Docker system df`. Show docker disk usage.
+    '';
+  };
 
   programs.fish = with builtins; {
     enable = true;

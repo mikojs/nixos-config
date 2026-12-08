@@ -3,9 +3,9 @@ paths:
   - "**/*.nix"
 ---
 
-# `miko.getDocs`
+# `miko.docs`
 
-`miko.getDocs [ { filePath, docs } ]` writes `~/.docs/<filePath>.md` onto the user's
+`miko.docs.<name> = ''…'';` writes `~/.docs/<name>.md` onto the user's
 machine. It is what the person *using* this machine reads — not a description of the Nix
 code. Write for someone who already has the tool installed and needs to know what it is,
 where the real documentation lives, and what will bite them.
@@ -40,7 +40,7 @@ user has a binary on their PATH and nothing telling them where it came from.
 
 Two ways to account for one:
 
-- **Its own `getDocs` entry** — for a package the user reaches for directly.
+- **Its own `miko.docs` entry** — for a package the user reaches for directly.
 - **A line under the entry's backing-packages `## <topic>`** — for a language server, a
   formatter, or a CLI the parent shells out to. One line, saying what pulls it in:
   `` - `ripgrep`: Grep pickers shell out to `rg`. ``
@@ -51,7 +51,7 @@ carry their own `support` lines and the parent interpolates the list — see
 
 ## Closing the `## <topic>` list
 
-`## <topic>` above is deliberately open — `getDocs` serves domains this baseline knows
+`## <topic>` above is deliberately open — `miko.docs` serves domains this baseline knows
 nothing about (a shell, an editor, a tmux config, an agent). Close it to a fixed
 roster instead of leaving it open-ended, so entries stay consistent and a new heading
 isn't invented per entry.
@@ -68,8 +68,8 @@ Anything the user has to *act on* — a prerequisite, a keybinding that differs 
 tool's default, a gotcha — belongs in the doc, not only in a commit message. Two places
 to put it:
 
-- **A `## <topic>` section in the `docs` string** — for behaviour this repo itself
+- **A `## <topic>` section in the doc string** — for behaviour this repo itself
   configures, e.g. the non-default keybinding in `home-manager/ai/claude`.
-- **A `<name>-note` overlay attribute** — `getDocs` appends `pkgs.<name>-note` to the
-  generated file when it exists, `<name>` being the last segment of `filePath`. This is
-  how a repo annotates a doc it does not own.
+- **Another definition of the same `miko.docs.<name>`** — definitions are joined, so
+  `miko.docs.<name> = lib.mkAfter ''…'';` appends to the generated file. This is how a
+  repo annotates a doc it does not own.
