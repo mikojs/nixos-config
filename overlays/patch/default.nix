@@ -8,4 +8,5 @@ with prev.vimUtils;
   };
 
   ntn = import ./ntn.nix prev;
+  docker-sbx = import ./docker-sbx.nix prev;
 }
