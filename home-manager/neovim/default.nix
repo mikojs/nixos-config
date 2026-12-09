@@ -9,58 +9,25 @@
 }:
 with builtins;
 let
-  # FIXME: https://github.com/nix-community/nixvim/discussions/4304
-  treesitterPlugins = pkgs.vimUtils.buildVimPlugin {
-    name = "treesitter-plugins";
-
-    doCheck = false;
-
-    src = pkgs.fetchFromGitHub {
-      owner = "nvim-treesitter";
-      repo = "nvim-treesitter";
-      rev = "main";
-      sha256 = "sha256-PQR6tFt4lCrAZNQG7BLMD1IiCKja9wDS1S4laGJf/HE=";
-    };
-
-    postInstall = ''
-      rm -rf $out/*
-      rm -rf $out/.* 2>/dev/null || true
-
-      mkdir -p $out/parser
-      mkdir -p $out/queries
-
-      ${pkgs.lib.concatMapStringsSep "\n"
-        (lang: ''
-          ln -s ${pkgs.tree-sitter-grammars."tree-sitter-${lang}"}/parser $out/parser/${lang}.so
-
-          if [ -d "runtime/queries/${lang}" ]; then
-            cp -r "runtime/queries/${lang}" $out/queries/${lang}
-          fi
-        '')
-        (
-          foldl' (
-            result: l:
-            if l.language == "nodejs" then
-              result
-              ++ [
-                "javascript"
-                "typescript"
-                "tsx"
-              ]
-            else if l.language == "postgresql" || l.language == "sqlite" then
-              result ++ [ "sql" ]
-            else
-              result ++ [ l.language ]
-          ) [ ] languages
-        )
-      }
-
-      # tree-sitter-sql v0.3.11 does not define these node types
-      if [ -f "$out/queries/sql/highlights.scm" ]; then
-        sed -i '/(keyword_constraints)\|(keyword_include)\|(keyword_split)\|(keyword_tablets)\|(keyword_while)/d' $out/queries/sql/highlights.scm
-      fi
-    '';
-  };
+  treesitterPlugins = pkgs.vimPlugins.nvim-treesitter.withPlugins (
+    p:
+    lib.lists.unique (
+      foldl' (
+        result: l:
+        if l.language == "nodejs" then
+          result
+          ++ [
+            p.javascript
+            p.typescript
+            p.tsx
+          ]
+        else if l.language == "postgresql" || l.language == "sqlite" then
+          result ++ [ p.sql ]
+        else
+          result ++ [ p.${l.language} ]
+      ) [ ] languages
+    )
+  );
 in
 {
   # The module system merges list definitions from imports in reverse, and the plugin
@@ -193,6 +160,13 @@ in
           function() vim.diagnostic.config({ virtual_lines = not vim.diagnostic.config().virtual_lines }) end,
           desc = "Toggle diagnostics virtual lines"
         },
+      })
+
+      -- Treesitter
+      vim.api.nvim_create_autocmd("FileType", {
+        callback = function(args)
+          pcall(vim.treesitter.start, args.buf)
+        end,
       })
 
       -- fold
