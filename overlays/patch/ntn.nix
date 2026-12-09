@@ -16,7 +16,7 @@ stdenv.mkDerivation rec {
     hash = "sha512-NM4k3mVvCDWRLVnza/G7pOUeTaVMfzzIpAhUWRJokVP2lD4EPGm8z/3E22nmLXEMne8RuV/Quh0BrzP0MeUVQA==";
   };
 
-  nativeBuildInputs = [ makeWrapper ] ++ lib.optionals stdenv.isLinux [ autoPatchelfHook ];
+  nativeBuildInputs = [ makeWrapper ] ++ lib.optionals stdenv.hostPlatform.isLinux [ autoPatchelfHook ];
 
   dontBuild = true;
   dontConfigure = true;

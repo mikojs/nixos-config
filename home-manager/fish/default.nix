@@ -38,7 +38,7 @@ with lib;
 
       [Repository](https://github.com/docker/cli)
       ${
-        if pkgs.stdenv.isDarwin then
+        if pkgs.stdenv.hostPlatform.isDarwin then
           ''
 
             ## Gotcha

@@ -4,7 +4,7 @@
 }:
 let
   configPath =
-    if pkgs.stdenv.isDarwin then
+    if pkgs.stdenv.hostPlatform.isDarwin then
       "Library/Application Support/rtk/config.toml"
     else
       ".config/rtk/config.toml";
