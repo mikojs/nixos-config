@@ -92,6 +92,7 @@ with builtins;
               ./tailscale.nix
               ./times.nix
               ./tree.nix
+              ./tuicr.nix
               (import ./ai user)
               (import ./git.nix user)
               (import ./neovim user)
