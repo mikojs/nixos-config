@@ -33,6 +33,7 @@ pkgs.writeShellApplication {
         IFS= read -r PCT_CTX || :
         IFS= read -r PCT_5H || :
         IFS= read -r PCT_7D || :
+        IFS= read -r RESET_7D || :
         IFS= read -r BRANCH || :
     } <<EOF
     $(printf '%s' "$input" | ${pkgs.jq}/bin/jq -r '
@@ -45,6 +46,7 @@ pkgs.writeShellApplication {
         ((.context_window.used_percentage // 0) | floor),
         ((.rate_limits.five_hour.used_percentage // 0) | floor),
         ((.rate_limits.seven_day.used_percentage // 0) | floor),
+        ((.rate_limits.seven_day.resets_at // 0) | if . > 1e11 then . / 1000 else . end | floor),
         (.worktree.branch // "")
     ')
     EOF
@@ -110,6 +112,28 @@ pkgs.writeShellApplication {
     printf "%s   " "$NORMAL"
     printf "%s7D " "$BLUE"
     render_bar "$PCT_7D"
-    printf "%s\n" "$NORMAL"
+    printf "%s" "$NORMAL"
+
+    # The weekly limit's use by its reset, extrapolated from the pace since the last reset.
+    # Hidden for the first day, when a few hours' pace swings the estimate wildly; in the
+    # last day the countdown to the reset says more than an estimate does.
+    WEEK=604800
+    DAY=86400
+    if [ "$RESET_7D" -gt 0 ]; then
+        remaining=$((RESET_7D - EPOCHSECONDS))
+        elapsed=$((WEEK - remaining))
+        if [ "$remaining" -gt 0 ] && [ "$remaining" -le "$DAY" ]; then
+            printf " | %sresets in %dh %02dm%s" "$BRBLACK" \
+                $((remaining / 3600)) $((remaining % 3600 / 60)) "$NORMAL"
+        elif [ "$remaining" -gt 0 ] && [ "$elapsed" -ge "$DAY" ]; then
+            estimate=$((PCT_7D * WEEK / elapsed))
+            if [ "$estimate" -lt 100 ]; then
+                printf " | %sestimate %d%% ↓%s" "$GREEN" "$estimate" "$NORMAL"
+            else
+                printf " | %sestimate %d%% ↑%s" "$RED" "$estimate" "$NORMAL"
+            fi
+        fi
+    fi
+    printf "\n"
   '';
 }
