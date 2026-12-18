@@ -57,14 +57,16 @@ with inputs;
   };
 
   # why: WSL has no desktop session to autostart fcitx5. Its wayland addons still find
-  # WSLg's socket, WSLg refuses them input_method, and fcitx5 exits on that error
+  # WSLg's socket, WSLg refuses them input_method, and fcitx5 exits on that error.
+  # The clipboard addon reads the clipboard on every owner change, and WSLg's Weston
+  # aborts when two reads of one Windows copy overlap (microsoft/wslg#1407)
   systemd.user.services.fcitx5-wsl = {
     description = "Fcitx5 for WSLg X11 apps";
     wantedBy = [ "default.target" ];
     environment.DISPLAY = ":0";
 
     serviceConfig = {
-      ExecStart = "${config.i18n.inputMethod.package}/bin/fcitx5 --disable=wayland,waylandim";
+      ExecStart = "${config.i18n.inputMethod.package}/bin/fcitx5 --disable=wayland,waylandim,clipboard";
       Restart = "on-failure";
     };
   };
