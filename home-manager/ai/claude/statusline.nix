@@ -123,6 +123,47 @@ pkgs.writeShellApplication {
     # last day the countdown to the reset says more than an estimate does.
     WEEK=604800
     DAY=86400
+
+    # Usage: estimate_trend ESTIMATE WEEK_START
+    # Prints ↑ or ↓ for how the estimate moved since the latest earlier day with a record,
+    # or nothing when it is unchanged or there is none. Each day keeps one record, the
+    # last 7D% and time it saw, so the day before carries that day's own estimate; only
+    # the latest earlier day is needed, so older ones are deleted, and a record from before
+    # this week's reset belongs to another week's pace. Only days that showed an estimate
+    # write one, so a record never holds a first day's wild pace. Writes go through a
+    # rename, since sessions running side by side share the folder, and a failed write
+    # only costs the arrow.
+    estimate_trend() {
+        dir="''${XDG_STATE_HOME:-$HOME/.local/state}/claude-statusline/seven-day"
+        today=$(printf '%(%F)T' -1)
+        prev=""
+        for f in "$dir"/????-??-??; do
+            [ -e "$f" ] || continue
+            [[ "''${f##*/}" < "$today" ]] || continue
+            [ -z "$prev" ] || ${pkgs.coreutils}/bin/rm -f "$prev" 2>/dev/null || :
+            prev=$f
+        done
+        prev_at=0
+        prev_pct=0
+        if [ -n "$prev" ]; then
+            read -r prev_at prev_pct <"$prev" 2>/dev/null || :
+            if ! [[ "$prev_at" =~ ^[0-9]+$ && "$prev_pct" =~ ^[0-9]+$ ]] || [ "$prev_at" -le "$2" ]; then
+                ${pkgs.coreutils}/bin/rm -f "$prev" 2>/dev/null || :
+                prev_at=0
+            fi
+        fi
+        if ${pkgs.coreutils}/bin/mkdir -p "$dir" 2>/dev/null; then
+            printf '%d %d\n' "$EPOCHSECONDS" "$PCT_7D" 2>/dev/null >"$dir/.$today.$$" \
+                && ${pkgs.coreutils}/bin/mv -f "$dir/.$today.$$" "$dir/$today" 2>/dev/null || :
+        fi
+        [ "$prev_at" -gt "$2" ] || return 0
+        before=$((prev_pct * WEEK / (prev_at - $2)))
+        if [ "$1" -gt "$before" ]; then
+            printf "↑"
+        elif [ "$1" -lt "$before" ]; then
+            printf "↓"
+        fi
+    }
     if [ "$RESET_7D" -gt 0 ]; then
         remaining=$((RESET_7D - EPOCHSECONDS))
         elapsed=$((WEEK - remaining))
@@ -131,10 +172,9 @@ pkgs.writeShellApplication {
                 $((remaining / 3600)) $((remaining % 3600 / 60)) "$NORMAL"
         elif [ "$remaining" -gt 0 ] && [ "$elapsed" -ge "$DAY" ]; then
             estimate=$((PCT_7D * WEEK / elapsed))
-            arrow="↓"
-            [ "$estimate" -lt 100 ] || arrow="↑"
-            printf " | %sestimate %s%d%% %s%s" "$BLUE" "$(pct_color "$estimate")" \
-                "$estimate" "$arrow" "$NORMAL"
+            arrow=$(estimate_trend "$estimate" $((RESET_7D - WEEK)))
+            printf " | %sestimate %s%d%%%s%s" "$BLUE" "$(pct_color "$estimate")" \
+                "$estimate" "''${arrow:+ $arrow}" "$NORMAL"
         fi
     fi
     printf "\n"
