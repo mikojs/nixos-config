@@ -68,20 +68,24 @@ pkgs.writeShellApplication {
         done
     }
 
+    # Usage: pct_color PERCENTAGE
+    pct_color() {
+        if [ "$1" -lt 50 ]; then
+            printf "%s" "$GREEN"
+        elif [ "$1" -lt 80 ]; then
+            printf "%s" "$YELLOW"
+        else
+            printf "%s" "$RED"
+        fi
+    }
+
     # Usage: render_bar PERCENTAGE
     # Outputs a colored 10-char bar followed by the percentage
     render_bar() {
         pct=$1
         filled=$((pct * BAR_WIDTH / 100))
         empty=$((BAR_WIDTH - filled))
-
-        if [ "$pct" -lt 50 ]; then
-            color=$GREEN
-        elif [ "$pct" -lt 80 ]; then
-            color=$YELLOW
-        else
-            color=$RED
-        fi
+        color=$(pct_color "$pct")
 
         printf "%s" "$color"; repeat_bar "$filled"
         printf "%s" "$BRBLACK"; repeat_bar "$empty"
@@ -127,11 +131,10 @@ pkgs.writeShellApplication {
                 $((remaining / 3600)) $((remaining % 3600 / 60)) "$NORMAL"
         elif [ "$remaining" -gt 0 ] && [ "$elapsed" -ge "$DAY" ]; then
             estimate=$((PCT_7D * WEEK / elapsed))
-            if [ "$estimate" -lt 100 ]; then
-                printf " | %sestimate %d%% ↓%s" "$GREEN" "$estimate" "$NORMAL"
-            else
-                printf " | %sestimate %d%% ↑%s" "$RED" "$estimate" "$NORMAL"
-            fi
+            arrow="↓"
+            [ "$estimate" -lt 100 ] || arrow="↑"
+            printf " | %sestimate %s%d%% %s%s" "$BLUE" "$(pct_color "$estimate")" \
+                "$estimate" "$arrow" "$NORMAL"
         fi
     fi
     printf "\n"
