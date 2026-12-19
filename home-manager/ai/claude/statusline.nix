@@ -173,7 +173,7 @@ pkgs.writeShellApplication {
         elif [ "$remaining" -gt 0 ] && [ "$elapsed" -ge "$DAY" ]; then
             estimate=$((PCT_7D * WEEK / elapsed))
             arrow=$(estimate_trend "$estimate" $((RESET_7D - WEEK)))
-            printf " | %sestimate %s%d%%%s%s" "$BLUE" "$(pct_color "$estimate")" \
+            printf " %s(%d%%%s)%s" "$(pct_color "$estimate")" \
                 "$estimate" "''${arrow:+ $arrow}" "$NORMAL"
         fi
     fi
