@@ -101,22 +101,14 @@ pkgs.writeShellApplication {
     render_bar "$PCT_GEMINI"
     printf "%s" "$NORMAL"
 
-    # The weekly quota's use by its reset, extrapolated from the pace since the last reset.
-    # Hidden for the first day, when a few hours' pace swings the estimate wildly; in the
-    # last day the countdown to the reset says more than an estimate does. This assumes
-    # the quota resets on a fixed 7-day cycle: on a rolling window the estimate is wrong.
+    # Hidden for the first day, when a few hours' pace swings the estimate wildly. Assumes
+    # the quota resets on a fixed 7-day cycle; on a rolling window the estimate is wrong.
     WEEK=604800
     DAY=86400
 
     # Usage: estimate_trend ESTIMATE WEEK_START
-    # Prints ↑ or ↓ for how the estimate moved since the latest earlier day with a record,
-    # or nothing when it is unchanged or there is none. Each day keeps one record, the
-    # last 7D% and time it saw, so the day before carries that day's own estimate; only
-    # the latest earlier day is needed, so older ones are deleted, and a record from before
-    # this week's reset belongs to another week's pace. Only days that showed an estimate
-    # write one, so a record never holds a first day's wild pace. Writes go through a
-    # rename, since sessions running side by side share the folder, and a failed write
-    # only costs the arrow.
+    # A record from before this week's reset measures another week's pace, so it is dropped.
+    # Writes go through a rename, since sessions running side by side share the folder.
     estimate_trend() {
         dir="''${XDG_STATE_HOME:-$HOME/.local/state}/antigravity-statusline/seven-day"
         today=$(printf '%(%F)T' -1)
