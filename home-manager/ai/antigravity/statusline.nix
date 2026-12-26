@@ -59,20 +59,24 @@ pkgs.writeShellApplication {
         done
     }
 
+    # Usage: pct_color PERCENTAGE
+    pct_color() {
+        if [ "$1" -lt 50 ]; then
+            printf "%s" "$GREEN"
+        elif [ "$1" -lt 80 ]; then
+            printf "%s" "$YELLOW"
+        else
+            printf "%s" "$RED"
+        fi
+    }
+
     # Usage: render_bar PERCENTAGE
     # Outputs a colored 10-char bar followed by the percentage
     render_bar() {
         pct=$1
         filled=$((pct * BAR_WIDTH / 100))
         empty=$((BAR_WIDTH - filled))
-
-        if [ "$pct" -lt 50 ]; then
-            color=$GREEN
-        elif [ "$pct" -lt 80 ]; then
-            color=$YELLOW
-        else
-            color=$RED
-        fi
+        color=$(pct_color "$pct")
 
         printf "%s" "$color"; repeat_bar "$filled"
         printf "%s" "$BRBLACK"; repeat_bar "$empty"
@@ -95,8 +99,67 @@ pkgs.writeShellApplication {
     printf "%s   " "$NORMAL"
     printf "%s7D " "$BLUE"
     render_bar "$PCT_GEMINI"
+    printf "%s" "$NORMAL"
+
+    # The weekly quota's use by its reset, extrapolated from the pace since the last reset.
+    # Hidden for the first day, when a few hours' pace swings the estimate wildly; in the
+    # last day the countdown to the reset says more than an estimate does. This assumes
+    # the quota resets on a fixed 7-day cycle: on a rolling window the estimate is wrong.
+    WEEK=604800
+    DAY=86400
+
+    # Usage: estimate_trend ESTIMATE WEEK_START
+    # Prints ↑ or ↓ for how the estimate moved since the latest earlier day with a record,
+    # or nothing when it is unchanged or there is none. Each day keeps one record, the
+    # last 7D% and time it saw, so the day before carries that day's own estimate; only
+    # the latest earlier day is needed, so older ones are deleted, and a record from before
+    # this week's reset belongs to another week's pace. Only days that showed an estimate
+    # write one, so a record never holds a first day's wild pace. Writes go through a
+    # rename, since sessions running side by side share the folder, and a failed write
+    # only costs the arrow.
+    estimate_trend() {
+        dir="''${XDG_STATE_HOME:-$HOME/.local/state}/antigravity-statusline/seven-day"
+        today=$(printf '%(%F)T' -1)
+        prev=""
+        for f in "$dir"/????-??-??; do
+            [ -e "$f" ] || continue
+            [[ "''${f##*/}" < "$today" ]] || continue
+            [ -z "$prev" ] || ${pkgs.coreutils}/bin/rm -f "$prev" 2>/dev/null || :
+            prev=$f
+        done
+        prev_at=0
+        prev_pct=0
+        if [ -n "$prev" ]; then
+            read -r prev_at prev_pct <"$prev" 2>/dev/null || :
+            if ! [[ "$prev_at" =~ ^[0-9]+$ && "$prev_pct" =~ ^[0-9]+$ ]] || [ "$prev_at" -le "$2" ]; then
+                ${pkgs.coreutils}/bin/rm -f "$prev" 2>/dev/null || :
+                prev_at=0
+            fi
+        fi
+        if ${pkgs.coreutils}/bin/mkdir -p "$dir" 2>/dev/null; then
+            printf '%d %d\n' "$EPOCHSECONDS" "$PCT_GEMINI" 2>/dev/null >"$dir/.$today.$$" \
+                && ${pkgs.coreutils}/bin/mv -f "$dir/.$today.$$" "$dir/$today" 2>/dev/null || :
+        fi
+        [ "$prev_at" -gt "$2" ] || return 0
+        before=$((prev_pct * WEEK / (prev_at - $2)))
+        if [ "$1" -gt "$before" ]; then
+            printf "↑"
+        elif [ "$1" -lt "$before" ]; then
+            printf "↓"
+        fi
+    }
     if [ "$GEMINI_RESET" -gt 0 ]; then
-        printf "%s %s(resets %dd)" "$NORMAL" "$BRBLACK" "$((GEMINI_RESET / 86400))"
+        remaining=$GEMINI_RESET
+        elapsed=$((WEEK - remaining))
+        if [ "$remaining" -le "$DAY" ]; then
+            printf " | %sresets in %dh %02dm%s" "$BRBLACK" \
+                $((remaining / 3600)) $((remaining % 3600 / 60)) "$NORMAL"
+        elif [ "$elapsed" -ge "$DAY" ]; then
+            estimate=$((PCT_GEMINI * WEEK / elapsed))
+            arrow=$(estimate_trend "$estimate" $((EPOCHSECONDS + remaining - WEEK)))
+            printf " %s(%d%%%s)%s" "$(pct_color "$estimate")" \
+                "$estimate" "''${arrow:+ $arrow}" "$NORMAL"
+        fi
     fi
 
     if [ -n "$PLAN_TIER" ]; then
